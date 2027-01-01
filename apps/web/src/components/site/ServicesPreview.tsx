@@ -3,7 +3,7 @@
 /* eslint-disable @next/next/no-img-element */
 
 import Link from "next/link";
-import { motion, useMotionValue, useSpring, useTransform } from "framer-motion";
+import { useRouter } from "next/navigation";
 import { ArrowLeft, ChevronLeft, ChevronRight, Sparkles } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { getMediaUrl } from "@/lib/cms";
@@ -25,91 +25,8 @@ type ServiceCardProps = {
   buttonText: string;
   mutedText: string;
   compact?: boolean;
+  wasDraggingRef?: React.MutableRefObject<boolean>;
 };
-
-function TiltCard({
-  children,
-  cardBackground,
-  cardText,
-  compact,
-}: {
-  children: React.ReactNode;
-  cardBackground: string;
-  cardText: string;
-  compact: boolean;
-}) {
-  const cardRef = useRef<HTMLDivElement>(null);
-  const [isHovered, setIsHovered] = useState(false);
-
-  const xPercentage = useMotionValue(0);
-  const yPercentage = useMotionValue(0);
-
-  const rotateXTransform = useTransform(yPercentage, [-0.5, 0.5], [5, -5]);
-  const rotateYTransform = useTransform(xPercentage, [-0.5, 0.5], [-5, 5]);
-
-  const springConfig = { stiffness: 200, damping: 24, mass: 0.25 };
-  const rotateX = useSpring(rotateXTransform, springConfig);
-  const rotateY = useSpring(rotateYTransform, springConfig);
-
-  const handleMouseMove = (e: React.MouseEvent) => {
-    if (window.matchMedia("(pointer: coarse)").matches) return;
-
-    if (!cardRef.current) return;
-    const { clientX, clientY } = e;
-    const { left, top, width, height } =
-      cardRef.current.getBoundingClientRect();
-
-    const relativeX = (clientX - left) / width - 0.5;
-    const relativeY = (clientY - top) / height - 0.5;
-
-    xPercentage.set(relativeX);
-    yPercentage.set(relativeY);
-  };
-
-  const handleMouseLeave = () => {
-    setIsHovered(false);
-    xPercentage.set(0);
-    yPercentage.set(0);
-  };
-
-  return (
-    <div className="perspective-[1000px] w-full h-full transform-gpu">
-      <motion.div
-        ref={cardRef}
-        onMouseMove={handleMouseMove}
-        onMouseEnter={() => setIsHovered(true)}
-        onMouseLeave={handleMouseLeave}
-        draggable={false}
-        dir="rtl"
-        className={`service-preview-card group relative flex flex-col items-center justify-center overflow-hidden text-center backdrop-blur-3xl border border-white/60 shadow-[0_20px_60px_rgba(0,0,0,0.08)] preserve-3d transition-shadow duration-300 [will-change:transform] hover:shadow-[0_30px_80px_rgba(0,0,0,0.12)] ${
-          compact
-            ? "min-h-[210px] rounded-[1.2rem] px-4 py-5 md:min-h-[230px] md:px-5 md:py-6"
-            : "min-h-[240px] rounded-[1.35rem] px-5 py-6 md:min-h-[290px] md:rounded-[1.5rem] md:px-6 md:py-8"
-        }`}
-        style={{
-          backgroundColor: `color-mix(in srgb, ${cardBackground} 35%, transparent)`,
-          color: cardText,
-          rotateX,
-          rotateY,
-          transformStyle: "preserve-3d",
-        }}
-      >
-        <svg className="border-trace-svg">
-          <rect x="0" y="0" width="100%" height="100%" rx={compact ? 19 : 24} ry={compact ? 19 : 24} />
-        </svg>
-        <div
-          style={{
-            transform: isHovered ? "translateZ(12px)" : "translateZ(0px)",
-            transformStyle: "preserve-3d",
-          }}
-          className="w-full h-full flex flex-col items-center justify-center transition-transform duration-300 ease-out [will-change:transform]"
-        >
-          {children}
-        </div>
-      </motion.div>
-    </div>
-  );
-}
 
 function ServiceCard({
   service,
@@ -121,30 +38,59 @@ function ServiceCard({
   buttonText,
   mutedText,
   compact = false,
+  wasDraggingRef,
 }: ServiceCardProps) {
+  const router = useRouter();
   const iconUrl = getMediaUrl(service.icon);
 
-  const hasDedicatedPage = service.slug && !service.slug.startsWith("inline-");
+  const hasDedicatedPage =
+    Boolean(service.slug) && !service.slug?.startsWith("inline-");
   const serviceUrl = hasDedicatedPage
     ? `/services/${service.slug}`
-    : `/services?id=treatment-${service.id}`;
+    : `/services#treatment-${service.id}`;
+
+  const handleCardClick = (e: React.MouseEvent<HTMLElement>) => {
+    const target = e.target as HTMLElement;
+    if (target.closest("a")) return;
+    if (wasDraggingRef?.current) return;
+    router.push(serviceUrl);
+  };
 
   return (
-    <TiltCard
-      cardBackground={cardBackground}
-      cardText={cardText}
-      compact={compact}
+    <article
+      dir="rtl"
+      onClick={handleCardClick}
+      role="link"
+      tabIndex={0}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          router.push(serviceUrl);
+        }
+      }}
+      className={`service-preview-card group relative flex h-full w-full cursor-pointer flex-col items-center justify-center overflow-hidden text-center backdrop-blur-xl border transition-all duration-400 hover:-translate-y-1.5 hover:shadow-[0_24px_60px_rgba(0,0,0,0.11)] ${
+        compact
+          ? "min-h-[210px] rounded-[1.25rem] px-4 py-5 md:min-h-[230px] md:px-5 md:py-6"
+          : "min-h-[240px] rounded-[1.4rem] px-5 py-6 md:min-h-[290px] md:rounded-[1.6rem] md:px-6 md:py-8"
+      }`}
+      style={{
+        backgroundColor: `color-mix(in srgb, ${cardBackground} 72%, transparent)`,
+        borderColor: `color-mix(in srgb, ${cardAccent} 26%, transparent)`,
+        color: cardText,
+        boxShadow: "0 14px 40px rgba(0,0,0,0.06)",
+      }}
     >
+      {/* Subtle champagne top hairline glow on hover */}
       <div
-        className={`pointer-events-none absolute left-1/2 top-[24%] -translate-x-1/2 rounded-full opacity-35 blur-3xl transition-opacity duration-500 group-hover:opacity-60 ${
-          compact ? "h-20 w-20" : "h-32 w-32"
-        }`}
-        style={{ backgroundColor: cardAccent, transform: "translateZ(-10px)" }}
+        className="pointer-events-none absolute inset-x-8 top-0 h-px opacity-0 transition-opacity duration-500 group-hover:opacity-100"
+        style={{
+          background: `linear-gradient(90deg, transparent, ${cardAccent}, transparent)`,
+        }}
       />
 
       <div className="relative z-10 flex flex-col items-center">
         <div
-          className={`grid place-items-center transition-all duration-500 ease-out group-hover:scale-106 group-hover:-translate-y-1.5 ${
+          className={`grid place-items-center transition-transform duration-500 ease-out group-hover:scale-105 group-hover:-translate-y-1 ${
             compact
               ? "mb-3 h-14 w-14"
               : "mb-4 h-16 w-16 md:mb-6 md:h-20 md:w-20"
@@ -162,12 +108,12 @@ function ServiceCard({
               }
             />
           ) : (
-            <Sparkles size={compact ? 45 : 64} style={{ color: cardText }} />
+            <Sparkles size={compact ? 42 : 56} style={{ color: cardText }} />
           )}
         </div>
 
         <h3
-          className={`service-preview-card-title font-display font-black leading-[1.2] tracking-tight ${
+          className={`service-preview-card-title font-display font-black leading-[1.25] tracking-tight ${
             compact
               ? "max-w-[200px] text-lg"
               : "max-w-[280px] text-xl md:text-2xl"
@@ -192,7 +138,7 @@ function ServiceCard({
           draggable={false}
           onPointerDown={(event) => event.stopPropagation()}
           onPointerUp={(event) => event.stopPropagation()}
-          className={`luxury-button shimmer-sweep-btn inline-flex items-center gap-2 rounded-full font-bold shadow-md transition duration-300 ${
+          className={`luxury-button inline-flex items-center gap-2 rounded-full font-bold shadow-md transition duration-300 ${
             compact ? "mt-4 px-4 py-2 text-[11px]" : "mt-5 px-5 py-2.5 text-xs"
           }`}
           style={{
@@ -200,11 +146,14 @@ function ServiceCard({
             color: buttonText,
           }}
         >
-          {section?.buttonLabel || "مشاهده درمان"}
-          <ArrowLeft size={compact ? 13 : 15} />
+          <span>{section?.buttonLabel || "مشاهده درمان"}</span>
+          <ArrowLeft
+            size={compact ? 13 : 15}
+            className="transition-transform duration-300 group-hover:-translate-x-0.5"
+          />
         </Link>
       </div>
-    </TiltCard>
+    </article>
   );
 }
 
@@ -213,9 +162,8 @@ export function ServicesPreview({
   section,
 }: ServicesPreviewProps) {
   const scrollerRef = useRef<HTMLDivElement | null>(null);
-  const mobileAutoTimerRef = useRef<number | null>(null);
-  const pauseTimerRef = useRef<number | null>(null);
   const isDragging = useRef(false);
+  const wasDraggingRef = useRef(false);
   const [draggingState, setDraggingState] = useState(false);
   const [canScrollBackward, setCanScrollBackward] = useState(false);
   const [canScrollForward, setCanScrollForward] = useState(false);
@@ -242,28 +190,11 @@ export function ServicesPreview({
       ? "درمان‌های عمومی"
       : "درمان‌های تخصصی");
 
-  // سورت اتوماتیک بر اساس فیلد order جدید در فرانت صفحه اصلی
   const sortedServices = [...services].sort((a, b) => {
     const orderA = typeof a.order === "number" ? a.order : 10;
     const orderB = typeof b.order === "number" ? b.order : 10;
     return orderA - orderB;
   });
-
-  const updateScrollState = () => {
-    const element = scrollerRef.current;
-    if (!element || !isHorizontal) return;
-
-    const maxScroll = element.scrollWidth - element.clientWidth;
-    setCanScrollBackward(element.scrollLeft > 8);
-    setCanScrollForward(element.scrollLeft < maxScroll - 8);
-  };
-
-  const pauseMobileAuto = (duration = 1400) => {
-    if (pauseTimerRef.current) {
-      window.clearTimeout(pauseTimerRef.current);
-    }
-    pauseTimerRef.current = window.setTimeout(() => {}, duration);
-  };
 
   useEffect(() => {
     if (!isHorizontal) return;
@@ -271,21 +202,24 @@ export function ServicesPreview({
     const element = scrollerRef.current;
     if (!element) return;
 
-    updateScrollState();
+    const syncScrollState = () => {
+      const maxScroll = element.scrollWidth - element.clientWidth;
+      setCanScrollBackward(element.scrollLeft > 8);
+      setCanScrollForward(element.scrollLeft < maxScroll - 8);
+    };
+
+    syncScrollState();
 
     const onScroll = () => {
-      window.requestAnimationFrame(updateScrollState);
+      window.requestAnimationFrame(syncScrollState);
     };
 
     element.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", updateScrollState);
+    window.addEventListener("resize", syncScrollState);
 
     return () => {
       element.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", updateScrollState);
-      if (mobileAutoTimerRef.current)
-        window.clearInterval(mobileAutoTimerRef.current);
-      if (pauseTimerRef.current) window.clearTimeout(pauseTimerRef.current);
+      window.removeEventListener("resize", syncScrollState);
     };
   }, [isHorizontal, sortedServices.length]);
 
@@ -308,7 +242,6 @@ export function ServicesPreview({
     const target = event.target as HTMLElement;
     if (target.closest("a, button")) return;
 
-    pauseMobileAuto(1600);
     isDragging.current = true;
     setDraggingState(true);
 
@@ -317,8 +250,6 @@ export function ServicesPreview({
       scrollLeft: scrollerRef.current.scrollLeft,
       moved: false,
     };
-
-    scrollerRef.current.setPointerCapture(event.pointerId);
   };
 
   const onPointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
@@ -327,7 +258,15 @@ export function ServicesPreview({
     const distance = event.clientX - dragState.current.startX;
 
     if (Math.abs(distance) > 8) {
-      dragState.current.moved = true;
+      if (!dragState.current.moved) {
+        dragState.current.moved = true;
+        wasDraggingRef.current = true;
+        try {
+          scrollerRef.current.setPointerCapture(event.pointerId);
+        } catch {
+          // no-op
+        }
+      }
       scrollerRef.current.scrollLeft = dragState.current.scrollLeft - distance;
     }
   };
@@ -346,19 +285,8 @@ export function ServicesPreview({
 
     window.setTimeout(() => {
       dragState.current.moved = false;
-      updateScrollState();
+      wasDraggingRef.current = false;
     }, 180);
-
-    pauseMobileAuto(1200);
-  };
-
-  const preventClickAfterDrag = (event: React.MouseEvent<HTMLDivElement>) => {
-    const target = event.target as HTMLElement;
-    if (target.closest("a")) return;
-
-    if (!dragState.current.moved) return;
-    event.preventDefault();
-    event.stopPropagation();
   };
 
   if (section?.enabled === false) return null;
@@ -372,12 +300,16 @@ export function ServicesPreview({
             ? "aesthetic-treatments"
             : "specialty-treatments"
       }
-      className="py-12 container-soft relative overflow-hidden"
+      className="py-14 md:py-16 container-soft relative overflow-hidden"
       style={{ backgroundColor: sectionBackground }}
     >
-      {/* Ambient background light orbs */}
-      <div className="floating-orb w-72 h-72 bg-[var(--color-glow)] top-20 right-10" />
-      <div className="floating-orb w-64 h-64 bg-[var(--color-primary-dark)]/10 bottom-10 left-10" style={{ animationDelay: "-8s", animationDuration: "20s" }} />
+      {/* Subtle Architectural Hairline Top Divider */}
+      <div
+        className="pointer-events-none absolute inset-x-10 top-0 h-px opacity-30"
+        style={{
+          background: `linear-gradient(90deg, transparent, ${cardAccent}, transparent)`,
+        }}
+      />
 
       <div className="relative z-10 w-full">
         <Reveal>
@@ -427,6 +359,22 @@ export function ServicesPreview({
 
         {isHorizontal ? (
           <div className="relative w-full">
+            {/* Soft Horizontal Edge Fade Masks */}
+            <div
+              className="horizontal-edge-fade-left"
+              style={{
+                opacity: canScrollBackward ? 1 : 0,
+                background: `linear-gradient(90deg, ${sectionBackground}, transparent)`,
+              }}
+            />
+            <div
+              className="horizontal-edge-fade-right"
+              style={{
+                opacity: canScrollForward ? 1 : 0,
+                background: `linear-gradient(270deg, ${sectionBackground}, transparent)`,
+              }}
+            />
+
             <div
               ref={scrollerRef}
               dir="ltr"
@@ -437,7 +385,6 @@ export function ServicesPreview({
               onPointerLeave={(event) => {
                 if (isDragging.current) stopDragging(event);
               }}
-              onClickCapture={preventClickAfterDrag}
               className={`smooth-horizontal-scroll flex gap-4 overflow-x-auto pb-4 select-none md:gap-5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${
                 draggingState ? "is-paused cursor-grabbing" : "cursor-grab"
               }`}
@@ -445,7 +392,7 @@ export function ServicesPreview({
               {sortedServices.map((service, index) => (
                 <Reveal
                   key={service.id}
-                  delay={index * 60}
+                  delay={index * 50}
                   className="shrink-0 basis-[72%] sm:basis-[48%] md:basis-[360px] xl:basis-[390px]"
                 >
                   <ServiceCard
@@ -458,6 +405,7 @@ export function ServicesPreview({
                     buttonText={buttonText}
                     mutedText={mutedText}
                     compact={false}
+                    wasDraggingRef={wasDraggingRef}
                   />
                 </Reveal>
               ))}
@@ -482,7 +430,7 @@ export function ServicesPreview({
         ) : (
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {sortedServices.map((service, index) => (
-              <Reveal key={service.id} delay={index * 60}>
+              <Reveal key={service.id} delay={index * 50}>
                 <ServiceCard
                   service={service}
                   section={section}

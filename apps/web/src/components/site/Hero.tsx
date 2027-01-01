@@ -3,11 +3,16 @@
 import React from "react";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
-import { motion, useMotionValue, useSpring, useTransform } from "framer-motion";
+import {
+  motion,
+  useMotionValue,
+  useReducedMotion,
+  useSpring,
+  useTransform,
+} from "framer-motion";
 import { getMediaUrl } from "@/lib/cms";
 import type { Homepage } from "@/types/cms";
 
-// Extend the Hero type to include our newly added CMS fields
 type ExtendedHero = Homepage["hero"] & {
   heroTitle?: string;
   heroSubtitle?: string;
@@ -22,14 +27,15 @@ type HeroProps = {
 };
 
 export function Hero({ hero }: HeroProps) {
+  const prefersReducedMotion = useReducedMotion();
   const desktopImage = getMediaUrl(hero?.imageDesktop);
   const mobileImage = getMediaUrl(hero?.imageMobile);
 
-  // Mouse Parallax values
   const mouseX = useMotionValue(0.5);
   const mouseY = useMotionValue(0.5);
 
   const handleMouseMove = (e: React.MouseEvent) => {
+    if (prefersReducedMotion) return;
     const rect = e.currentTarget.getBoundingClientRect();
     mouseX.set((e.clientX - rect.left) / rect.width);
     mouseY.set((e.clientY - rect.top) / rect.height);
@@ -39,9 +45,8 @@ export function Hero({ hero }: HeroProps) {
   const smoothX = useSpring(mouseX, smoothOptions);
   const smoothY = useSpring(mouseY, smoothOptions);
 
-  // Background Image Movement (moves slightly opposite to mouse)
-  const bgX = useTransform(smoothX, [0, 1], ["2%", "-2%"]);
-  const bgY = useTransform(smoothY, [0, 1], ["2%", "-2%"]);
+  const bgX = useTransform(smoothX, [0, 1], ["1.5%", "-1.5%"]);
+  const bgY = useTransform(smoothY, [0, 1], ["1.5%", "-1.5%"]);
 
   return (
     <section
@@ -53,10 +58,10 @@ export function Hero({ hero }: HeroProps) {
           "دکتر سهیل تواهن، دندانپزشک زیبایی و بازسازی کامل دهان در آبادان"}
       </h1>
 
-      {/* Layer 1: Base Image (with mouse parallax) */}
+      {/* Layer 1: Base Image (subtle mouse parallax) */}
       <motion.div
-        className="absolute inset-[-5%] z-0"
-        style={{ x: bgX, y: bgY }}
+        className="absolute inset-[-4%] z-0"
+        style={prefersReducedMotion ? undefined : { x: bgX, y: bgY }}
       >
         {desktopImage ? (
           <div
@@ -79,35 +84,54 @@ export function Hero({ hero }: HeroProps) {
         ) : null}
       </motion.div>
 
-      {/* Layer 2: Subtle Ambient Lighting (Reduced Shadows) */}
-      <div className="absolute inset-0 z-10 bg-black/20 pointer-events-none" />
-      <div className="absolute inset-0 z-10 bg-gradient-to-l from-black/40 via-transparent to-transparent pointer-events-none" />
+      {/* Layer 2: Warm Cinematic Vignette & Subtle Editorial Grain */}
+      <div
+        className="pointer-events-none absolute inset-0 z-10"
+        style={{
+          background: `
+            radial-gradient(circle at 78% 36%, rgba(197,168,128,0.14) 0%, transparent 45%),
+            linear-gradient(270deg, rgba(10,8,6,0.52) 0%, rgba(10,8,6,0.22) 48%, rgba(10,8,6,0.12) 100%),
+            linear-gradient(180deg, rgba(10,8,6,0.34) 0%, transparent 28%, transparent 72%, rgba(10,8,6,0.48) 100%)
+          `,
+        }}
+      />
+      <div
+        className="pointer-events-none absolute inset-0 z-10 opacity-[0.035] mix-blend-overlay"
+        style={{
+          backgroundImage:
+            "radial-gradient(rgba(255,255,255,0.6) 0.5px, transparent 0.5px)",
+          backgroundSize: "3px 3px",
+        }}
+      />
 
-      {/* Layer 3: Interactive UI / Typography (Aligned to the Right for RTL, given more room) */}
-      <div className="container-soft relative z-30 flex min-h-screen items-start pt-24 md:items-center md:justify-start md:pt-32 md:pb-14 lg:px-24">
+      {/* Layer 3: Editorial Typography & Refined CTA */}
+      <div className="container-soft relative z-30 flex min-h-screen items-start pt-24 md:items-center md:justify-start md:pt-32 md:pb-16 lg:px-24">
         <div className="flex flex-col items-center text-center max-w-3xl mx-auto md:mx-0">
           <motion.div
-            initial={{ opacity: 0, x: 40 }}
+            initial={prefersReducedMotion ? false : { opacity: 0, x: 28 }}
             animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 1, delay: 0.2 }}
+            transition={{ duration: 0.85, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
             className="flex flex-col items-center"
           >
-            <p 
-              className="mb-4 font-display text-xl md:text-2xl font-bold tracking-[0.2em] uppercase drop-shadow-md"
+            <p
+              className="mb-4 font-display text-lg md:text-2xl font-bold tracking-[0.2em] uppercase drop-shadow-md"
               style={{ color: hero?.heroSubtitleColor || "#D4AF37" }}
             >
               {hero?.heroSubtitle || "کلینیک تخصصی و طراحی لبخند"}
             </p>
-            <h2 
-              className="font-morabba text-5xl md:text-7xl lg:text-[6.5rem] font-bold leading-tight drop-shadow-xl"
+            <h2
+              className="font-morabba text-5xl md:text-7xl lg:text-[6.25rem] font-bold leading-tight drop-shadow-xl"
               style={{ color: hero?.heroTitleColor || "#F8F5EE" }}
             >
               {hero?.heroTitle || "دکتر تواهن"}
             </h2>
             {hero?.heroDescription && (
-              <p 
-                className="mt-6 text-lg md:text-xl leading-relaxed font-light drop-shadow-md max-w-2xl"
-                style={{ color: hero?.heroDescriptionColor || "rgba(248, 245, 238, 0.9)" }}
+              <p
+                className="mt-6 text-base md:text-xl leading-relaxed font-light drop-shadow-md max-w-2xl"
+                style={{
+                  color:
+                    hero?.heroDescriptionColor || "rgba(248, 245, 238, 0.9)",
+                }}
               >
                 {hero?.heroDescription}
               </p>
@@ -116,24 +140,48 @@ export function Hero({ hero }: HeroProps) {
 
           {hero?.showButton !== false ? (
             <motion.div
-              initial={{ opacity: 0, y: 30 }}
+              initial={prefersReducedMotion ? false : { opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, delay: 0.6 }}
-              className="mt-12"
+              transition={{ duration: 0.75, delay: 0.45, ease: [0.22, 1, 0.36, 1] }}
+              className="mt-10"
             >
               <Link
-                href={hero?.buttonUrl || "/clinic"}
-                className="inline-flex items-center gap-4 rounded-full px-10 py-5 text-lg font-bold shadow-[0_10px_30px_rgba(0,0,0,0.2)] ring-1 ring-white/30 backdrop-blur-md transition duration-500 hover:-translate-y-2 hover:shadow-[0_20px_50px_rgba(212,175,55,0.2)]"
+                href={hero?.buttonUrl || "/contact"}
+                className="group luxury-button inline-flex items-center gap-3.5 rounded-full border border-[#D4AF37]/45 px-8 py-4 text-base md:text-lg font-bold shadow-[0_14px_38px_rgba(0,0,0,0.28)] backdrop-blur-md transition-all duration-300 hover:-translate-y-0.5 hover:border-[#D4AF37]/80 hover:shadow-[0_18px_48px_rgba(212,175,55,0.22)]"
                 style={{
-                  backgroundColor: hero?.buttonBackgroundColor || "rgba(250,249,245,0.95)",
-                  color: hero?.buttonTextColor || "#111",
+                  backgroundColor:
+                    hero?.buttonBackgroundColor || "rgba(250,249,245,0.95)",
+                  color: hero?.buttonTextColor || "#11100E",
                 }}
               >
-                {hero?.buttonLabel || "معرفی کلینیک"}
-                <ArrowLeft size={24} />
+                <span>{hero?.buttonLabel || "معرفی کلینیک"}</span>
+                <ArrowLeft
+                  size={20}
+                  className="transition-transform duration-300 group-hover:-translate-x-1"
+                />
               </Link>
             </motion.div>
           ) : null}
+        </div>
+      </div>
+
+      {/* Delicate Vertical Gold Scroll Cue */}
+      <div className="pointer-events-none absolute inset-x-0 bottom-7 z-30 hidden flex-col items-center gap-2 md:flex">
+        <span className="text-[10px] font-bold tracking-[0.22em] text-[#F8F5EE]/65">
+          اسکرول کنید
+        </span>
+        <div className="relative h-10 w-px overflow-hidden bg-white/15">
+          <motion.span
+            className="absolute inset-x-0 top-0 h-4 bg-gradient-to-b from-transparent via-[#D4AF37] to-transparent"
+            animate={
+              prefersReducedMotion ? undefined : { y: [-16, 40] }
+            }
+            transition={{
+              duration: 2,
+              repeat: Infinity,
+              ease: "easeInOut",
+            }}
+          />
         </div>
       </div>
     </section>

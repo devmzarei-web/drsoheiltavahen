@@ -237,6 +237,7 @@ export function TestimonialsPreview({
   const accentColor = section?.accentColor || "#B5A58B";
   const buttonBg = section?.cardBackgroundColor || "#ffffff";
   const buttonText = section?.textColor || "#000000";
+  const sectionBg = section?.backgroundColor || "var(--color-background)";
 
   const updateScrollState = () => {
     const element = scrollerRef.current;
@@ -355,9 +356,15 @@ export function TestimonialsPreview({
   return (
     <section
       id="patient-testimonials"
-      className="py-12 container-soft"
+      className="relative py-14 md:py-16 container-soft"
       style={getHomeSectionStyle(section)}
     >
+      <div
+        className="pointer-events-none absolute inset-x-10 top-0 h-px opacity-30"
+        style={{
+          background: `linear-gradient(90deg, transparent, ${accentColor}, transparent)`,
+        }}
+      />
       <div className="w-full">
         <Reveal>
           <div className="mb-6 flex flex-col justify-between gap-4 md:mb-8 md:flex-row md:items-end">
@@ -412,6 +419,20 @@ export function TestimonialsPreview({
         </Reveal>
 
         <div className="relative w-full">
+          <div
+            className="horizontal-edge-fade-left"
+            style={{
+              opacity: canScrollBackward ? 1 : 0,
+              background: `linear-gradient(90deg, ${sectionBg}, transparent)`,
+            }}
+          />
+          <div
+            className="horizontal-edge-fade-right"
+            style={{
+              opacity: canScrollForward ? 1 : 0,
+              background: `linear-gradient(270deg, ${sectionBg}, transparent)`,
+            }}
+          />
           <div
             ref={scrollerRef}
             dir="ltr"
