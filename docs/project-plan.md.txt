@@ -1,0 +1,834 @@
+# برنامه فنی و طراحی سایت کلینیک دندانپزشکی دکتر تواهن
+
+## 1. معرفی پروژه
+
+این پروژه برای طراحی و توسعه وب‌سایت رسمی «کلینیک دندانپزشکی دکتر تواهن» در آبادان ساخته می‌شود.
+
+هدف سایت:
+- نمایش حرفه‌ای و لوکس کلینیک
+- معرفی خدمات دندانپزشکی
+- نمایش نمونه‌کارها با تصاویر جذاب
+- سیستم درخواست نوبت
+- فرم مشاوره درمان اقساطی
+- فرم تماس و مشاوره
+- مدیریت کامل محتوا توسط ادمین
+- طراحی مینیمال، سرزنده، حرفه‌ای و بسیار جذاب مشابه سایت‌های لوکس دندانپزشکی
+
+زبان سایت:
+- فارسی
+- راست‌چین
+- مناسب کاربران موبایل و دسکتاپ
+- سئو محور
+
+---
+
+## 2. مسیر پروژه روی سیستم ویندوز
+
+مسیر اصلی پروژه:
+
+```txt
+H:\Work\Website\DrTavahen.ir
+
+Frontend + Backend:
+Next.js + Payload CMS
+
+Language:
+TypeScript
+
+Database:
+MongoDB
+
+Styling:
+Tailwind CSS
+
+Animation:
+Framer Motion
+
+Server:
+Ubuntu 22.04
+
+Process Manager:
+PM2
+
+Reverse Proxy:
+Nginx
+
+SSL:
+Let's Encrypt / Certbot
+
+Assets:
+Local fonts
+Local images
+Local icons
+No external CDN dependency
+
+دلیل انتخاب:
+
+پروژه فعلی روی VPS نیز با Next.js و Payload CMS در حال اجرا است.
+MongoDB روی سرور نصب شده است.
+Payload با Next.js یکپارچه است.
+امکان ساخت CMS کامل، فرم‌ها، سیستم نوبت‌دهی، مدیریت محتوا و API را در یک پروژه فراهم می‌کند.
+دستمان برای طراحی اختصاصی و لوکس باز است.
+4. جلوگیری از تداخل با پروژه فعلی روی VPS
+
+چون روی VPS یک پروژه دیگر روی پورت‌های حدودی 3001 و 3002 در حال اجراست، این پروژه باید کاملاً جدا تنظیم شود.
+
+برای این پروژه به‌صورت پیش‌فرض از پورت زیر استفاده می‌کنیم: PORT=3010
+
+PM2 process name
+Port
+.env
+MongoDB database name
+Upload directory
+Nginx server block
+Domain/subdomain
+Payload secret
+
+نمونه تنظیمات local:
+
+PORT=3010
+NEXT_PUBLIC_SITE_URL=http://localhost:3010
+DATABASE_URI=mongodb://127.0.0.1:27017/tavahen_dental
+PAYLOAD_SECRET=change-this-secret
+
+نمونه تنظیمات production:
+
+PORT=3010
+NEXT_PUBLIC_SITE_URL=https://drtavahen.ir
+DATABASE_URI=mongodb://127.0.0.1:27017/tavahen_dental
+PAYLOAD_SECRET=very-strong-production-secret
+
+
+DrTavahen.ir/
+  src/
+    app/
+      (frontend)/
+      (payload)/
+    collections/
+    globals/
+    components/
+    lib/
+    styles/
+  public/
+    fonts/
+    images/
+    icons/
+  media/
+  docs/
+  .env
+  .env.example
+  package.json
+  
+  6. طراحی و هویت بصری
+
+سبک طراحی:
+
+مینیمال
+لوکس
+مدرن
+سرزنده
+حرفه‌ای
+دندانپزشکی premium
+شبیه سایت‌های زیبایی و dental clinic سطح بالا
+
+تم اولیه:
+
+Primary:
+British tan / camel
+
+Background:
+Warm ivory
+
+Text:
+Deep espresso / dark brown
+
+Accent:
+Muted gold
+
+Surface:
+Soft beige
+
+
+فونت‌ها:
+
+فونت‌ها به‌صورت local داخل پروژه قرار می‌گیرند.
+از CDN خارجی برای فونت استفاده نمی‌شود.
+گزینه‌های احتمالی:
+IRANSansX
+Dana
+Yekan Bakh
+Vazirmatn
+Estedad
+7. سیستم تم قابل کنترل از ادمین
+
+هدف این است که وقتی عکس hero یا فضای بصری سایت عوض شد، ادمین بتواند تم رنگی سایت را نیز هماهنگ کند.
+
+سیستم تم به شکل زیر ساخته می‌شود:
+
+Theme Preset + Custom Override
+
+تم‌های ثابت پیشنهادی:
+
+Camel Luxury
+Ivory Gold
+Dental Fresh
+Dark Espresso
+
+ادمین می‌تواند یکی از presetها را انتخاب کند و در صورت نیاز رنگ‌های اصلی را override کند.
+
+فیلدهای قابل کنترل در پنل:
+
+Theme Preset
+Primary Color
+Secondary Color
+Accent Color
+Background Color
+Surface Color
+Text Color
+Muted Text Color
+Header Text Color
+Button Color
+Button Text Color
+
+پیاده‌سازی فنی با CSS variables انجام می‌شود:
+
+:root {
+  --color-primary: ...;
+  --color-background: ...;
+  --color-text: ...;
+  --color-accent: ...;
+}
+
+در Tailwind و کامپوننت‌ها از این متغیرها استفاده می‌شود.
+
+8. Hero Section
+
+طراحی hero:
+
+تصویر فول‌اسکرین
+هدر transparent روی hero
+بدون بکگراند در حالت اولیه
+دکمه ثبت نوبت روی hero
+متن اصلی می‌تواند داخل خود عکس طراحی‌شده باشد
+ظاهر مثل سایت‌های لوکس دندانپزشکی
+
+برای SEO، حتی اگر متن قابل مشاهده روی hero داخل عکس باشد، داخل HTML یک h1 واقعی اما مخفی قرار می‌گیرد:
+
+<h1 className="sr-only">
+  کلینیک دندانپزشکی دکتر تواهن در آبادان
+</h1>
+
+اطلاعات SEO تصویر hero از پنل کنترل می‌شود:
+
+Hero Image
+Hero Image Alt
+Hero SEO Title
+Hero SEO Description
+Hero Priority Loading
+
+نکته:
+
+عنوان و متن قابل مشاهده لازم نیست روی HTML hero نمایش داده شود.
+اما برای سئو، h1 مخفی و alt مناسب تصویر استفاده می‌شود.
+9. Header
+
+هدر مشابه نمونه طراحی می‌شود:
+
+Transparent over hero
+Absolute یا fixed
+بدون بکگراند در ابتدای صفحه
+پس از اسکرول: glass / blur / ivory semi-transparent
+لوگو
+منو
+شماره تماس
+آیکون شبکه‌های اجتماعی
+دکمه رزرو نوبت
+
+نسخه موبایل:
+
+لوگو
+دکمه تماس سریع
+دکمه منو
+drawer یا full-screen menu
+دکمه رزرو نوبت قابل دسترس
+10. Intro Animation
+
+سایت هنگام باز شدن یک intro سبک، لوکس و حرفه‌ای دارد.
+
+ایده:
+
+لوگو یا نشان برند کوتاه ظاهر شود
+تصویر hero به‌آرامی fade شود
+هدر از بالا وارد جای خودش شود
+دکمه رزرو نوبت نرم ظاهر شود
+بخش‌های صفحه با scroll reveal وارد شوند
+
+نکات:
+
+intro نباید سنگین باشد.
+نباید SEO را خراب کند.
+نباید باعث کندی زیاد سایت شود.
+در موبایل سبک‌تر اجرا شود.
+با prefers-reduced-motion سازگار باشد.
+ادمین بتواند intro را خاموش کند.
+
+فیلدهای قابل کنترل در Payload:
+
+Enable Intro Animation
+Intro Logo
+Intro Duration
+Intro Mode: subtle / luxury / none
+11. تاریخ شمسی و میلادی
+
+نکته بسیار مهم:
+
+تاریخ در دیتابیس به‌صورت میلادی / ISO / Date ذخیره می‌شود.
+اما در پنل ادمین و سمت بیمار باید تاریخ شمسی نمایش داده شود.
+
+قاعده کلی:
+
+دیتابیس: Gregorian / ISO Date
+API و ذخیره‌سازی: Date استاندارد
+نمایش به ادمین: شمسی
+نمایش به بیمار: شمسی
+انتخاب تاریخ توسط ادمین و بیمار: شمسی
+تبدیل تاریخ شمسی به میلادی فقط هنگام ذخیره‌سازی یا query انجام می‌شود.
+
+برای نمایش و تبدیل تاریخ:
+
+از کتابخانه مناسب Jalali استفاده می‌شود.
+هیچ تاریخ شمسی به‌عنوان string خام برای منطق رزرو ذخیره نمی‌شود.
+اگر ادمین تاریخ را شمسی انتخاب کند، قبل از ذخیره در MongoDB به Date میلادی تبدیل می‌شود.
+هنگام خواندن از دیتابیس، Date میلادی به تاریخ شمسی برای UI تبدیل می‌شود.
+
+فرمت نمایشی پیشنهادی:
+
+۱۴۰۵/۰۲/۲۷
+شنبه ۲۷ اردیبهشت ۱۴۰۵
+ساعت ۱۰:۳۰
+
+در سیستم رزرو:
+
+slotها از نظر دیتابیس تاریخ و ساعت استاندارد دارند.
+بیمار و ادمین فقط تاریخ شمسی می‌بینند.
+timezone باید مشخص و ثابت باشد.
+
+Timezone پیشنهادی:
+
+TZ=Asia/Tehran
+12. سیستم نوبت‌دهی
+
+نسخه اول بدون ثبت‌نام بیمار ساخته می‌شود.
+
+جریان کار:
+
+ادمین تاریخ‌ها و ساعت‌های قابل رزرو را تعریف می‌کند.
+بیمار روز و ساعت آزاد را انتخاب می‌کند.
+درخواست بیمار با وضعیت pending ثبت می‌شود.
+ادمین درخواست را بررسی می‌کند.
+ادمین درخواست را تایید یا رد می‌کند.
+اگر تایید شد، آن slot به reserved تغییر می‌کند.
+اگر رد شد، slot دوباره available یا blocked می‌شود.
+
+وضعیت slotها:
+
+available
+pending
+reserved
+blocked
+
+معنی وضعیت‌ها:
+
+available = قابل انتخاب
+pending = درخواست ثبت شده، منتظر تایید ادمین
+reserved = تایید شده و نهایی
+blocked = توسط ادمین بسته شده
+
+وضعیت درخواست‌های نوبت:
+
+new
+pending
+approved
+rejected
+contacted
+cancelled
+
+فرم درخواست نوبت:
+
+نام و نام خانوادگی
+شماره موبایل
+خدمت موردنظر
+تاریخ شمسی انتخابی
+ساعت انتخابی
+توضیحات
+کپچا
+
+نکته امنیتی:
+
+هنگام ثبت درخواست، سمت سرور دوباره بررسی می‌شود که slot هنوز آزاد باشد.
+frontend به‌تنهایی قابل اعتماد نیست.
+جلوگیری از رزرو هم‌زمان باید در backend مدیریت شود.
+13. ثبت‌نام بیمار
+
+در نسخه اول ثبت‌نام بیمار نداریم.
+
+دلایل:
+
+کاهش پیچیدگی
+عدم نیاز به پنل بیمار در شروع
+سریع‌تر شدن توسعه
+کافی بودن شماره موبایل و تایید ادمین برای نیاز فعلی کلینیک
+
+در آینده می‌توان اضافه کرد:
+
+ورود با شماره موبایل
+OTP
+مشاهده نوبت‌های قبلی
+لغو درخواست
+تکمیل پروفایل بیمار
+14. کپچا
+
+برای فرم‌ها از کپچای داخلی/ایرانی یا سیستم قابل تعویض استفاده می‌شود.
+
+فرم‌هایی که نیاز به محافظت دارند:
+
+درخواست نوبت
+درخواست مشاوره اقساط
+تماس با ما
+درخواست مشاوره عمومی
+
+سیستم محافظت:
+
+Honeypot field
+Rate limit
+Server-side validation
+Captcha provider قابل تعویض
+
+ساختار env پیشنهادی:
+
+CAPTCHA_PROVIDER=none
+CAPTCHA_SECRET_KEY=
+NEXT_PUBLIC_CAPTCHA_SITE_KEY=
+
+در آینده می‌توان provider را تغییر داد:
+
+none
+arcaptcha
+custom
+
+در شروع ممکن است CAPTCHA_PROVIDER=none باشد تا development راحت‌تر شود، ولی ساختار کد باید آماده اتصال کپچا باشد.
+
+15. بخش درمان اقساطی
+
+صفحه جدا:
+
+/financing
+
+عنوان پیشنهادی:
+
+درمان اقساطی دندانپزشکی
+
+فرم مشاوره اقساط:
+
+نام و نام خانوادگی
+شماره موبایل
+نوع درمان موردنظر
+بودجه تقریبی، اختیاری
+توضیحات
+آپلود عکس، اختیاری
+کپچا
+
+درخواست در Payload ذخیره می‌شود و ادمین وضعیت آن را تغییر می‌دهد.
+
+وضعیت‌های پیشنهادی:
+
+new
+contacted
+in_review
+done
+rejected
+
+هدف:
+
+بیمار درخواست مشاوره اقساطی ثبت می‌کند.
+ادمین پیام را می‌بیند.
+ادمین با بیمار تماس می‌گیرد.
+
+در نسخه اول نیازی به محاسبه‌گر اقساط نیست.
+
+16. ساختار صفحات سایت
+
+صفحات اصلی:
+
+/
+صفحه اصلی
+
+/clinic
+کلینیک دکتر تواهن
+
+/services
+خدمات
+
+/services/implant
+ایمپلنت
+
+/services/prosthesis
+پروتز
+
+/services/laminate
+لمینت
+
+/services/bleaching
+بلیچینگ
+
+/services/full-mouth-reconstruction
+بازسازی کامل دندان‌ها
+
+/services/orthodontics
+ارتودنسی
+
+/gallery
+نمونه‌کارها
+
+/appointment
+رزرو وقت مشاوره
+
+/financing
+درمان اقساطی
+
+/contact
+تماس با ما
+
+/faqs
+سوالات پرتکرار
+
+منوی اصلی نباید شلوغ باشد.
+
+منوی پیشنهادی:
+
+خانه
+کلینیک دکتر تواهن
+خدمات
+نمونه‌کارها
+درمان اقساطی
+تماس با ما
+رزرو وقت
+
+زیرمنوی خدمات:
+
+ایمپلنت
+پروتز
+لمینت
+بلیچینگ
+بازسازی کامل دندان‌ها
+ارتودنسی
+17. شبکه‌های اجتماعی و اطلاعات تماس
+
+سایت باید لینک و آیکون تمام شبکه‌های اجتماعی و راه‌های تماس را داشته باشد.
+
+موارد قابل کنترل در پنل:
+
+Phone
+Emergency Phone
+WhatsApp
+Instagram
+Telegram
+YouTube
+LinkedIn
+Aparat
+Address
+Map Link
+Working Hours
+Email
+
+در هدر، فوتر و بخش تماس استفاده می‌شوند.
+
+18. Collections در Payload
+
+کالکشن‌های اصلی:
+
+Users
+Media
+Services
+GalleryCases
+AppointmentSlots
+AppointmentRequests
+FinancingRequests
+ConsultationRequests
+ContactMessages
+FAQs
+Pages
+SocialLinks
+Navigation
+
+Globals اصلی:
+
+Site Settings
+Theme Settings
+Homepage
+SEO Defaults
+Header Settings
+Footer Settings
+19. Services Collection
+
+برای خدمات دندانپزشکی:
+
+Title
+Slug
+Short Description
+Full Content
+Hero Image
+Hero Image Alt
+Icon
+Gallery
+FAQ
+SEO Title
+SEO Description
+Order
+Status
+
+خدمات اولیه:
+
+ایمپلنت
+پروتز
+لمینت
+بلیچینگ
+بازسازی کامل دندان‌ها
+ارتودنسی
+20. Gallery Cases Collection
+
+برای نمونه‌کارها:
+
+Title
+Slug
+Category / Service
+Before Image
+After Image
+Main Image
+Description
+Featured
+Patient Consent Flag
+SEO Title
+SEO Description
+Order
+Status
+
+نکته:
+
+اگر تصاویر واقعی بیمار استفاده شود، باید رضایت بیمار لحاظ شود.
+در UI تصاویر جذاب و حرفه‌ای نمایش داده شوند.
+امکان before/after slider در آینده وجود داشته باشد.
+21. Appointment Slots Collection
+
+برای ساعت‌های قابل رزرو:
+
+DateTime
+Display Date Jalali
+Service, optional
+Status
+Admin Note
+Capacity
+Reserved Count
+
+نکته:
+
+فیلد اصلی DateTime باید Date استاندارد باشد.
+تاریخ شمسی فقط برای نمایش است.
+اگر Display Date Jalali ذخیره شود، فقط برای راحتی نمایش است، نه منطق اصلی.
+22. Appointment Requests Collection
+
+برای درخواست‌های نوبت:
+
+Full Name
+Phone
+Selected Service
+Selected Slot
+Message
+Status
+Admin Note
+Created At
+Updated At
+
+درخواست با تایید ادمین نهایی می‌شود.
+
+23. SEO
+
+سایت باید از ابتدا سئو محور نوشته شود.
+
+موارد مهم:
+
+Meta title
+Meta description
+Open Graph tags
+Twitter card
+Canonical URL
+Sitemap
+Robots.txt
+Schema.org
+LocalBusiness schema
+Dentist schema
+Breadcrumb schema
+Service schema
+FAQ schema
+Image alt
+Clean URLs
+Fast loading
+Mobile-first
+
+برای صفحه اصلی:
+
+h1 مخفی ولی واقعی
+Hero image alt
+LocalBusiness / Dentist schema
+
+برای صفحات خدمات:
+
+h1 واقعی
+متن کامل قابل ایندکس
+FAQ schema
+Service schema
+تصاویر با alt
+
+برای FAQ:
+
+FAQPage schema
+24. Responsive Design
+
+طراحی باید mobile-first باشد.
+
+Breakpoints:
+
+Mobile
+Tablet
+Laptop
+Desktop
+Large desktop
+
+نکات:
+
+منوی موبایل کاملاً بهینه
+فرم‌ها راحت و خوانا
+دکمه رزرو سریع در موبایل
+تصاویر responsive
+hero مناسب موبایل و دسکتاپ
+فونت‌ها در موبایل بیش از حد کوچک نباشند
+25. Performance
+
+اصول عملکرد:
+
+Next.js image optimization
+Lazy loading تصاویر غیر hero
+Priority فقط برای hero
+Local fonts
+Font display swap
+Minimize JS
+Framer Motion فقط در جاهای لازم
+No heavy intro video
+Server-side validation
+Cache مناسب
+26. Local Assets
+
+همه assetها local باشند:
+
+Fonts
+Icons
+Static images
+Logos
+
+نباید به CDN خارجی وابسته باشیم.
+
+27. Environment Variables
+
+نمونه .env.example:
+
+# App
+PORT=3010
+NEXT_PUBLIC_SITE_URL=http://localhost:3010
+NODE_ENV=development
+TZ=Asia/Tehran
+
+# Payload
+PAYLOAD_SECRET=change-this-secret
+DATABASE_URI=mongodb://127.0.0.1:27017/tavahen_dental
+
+# Uploads
+UPLOAD_DIR=media
+
+# Captcha
+CAPTCHA_PROVIDER=none
+CAPTCHA_SECRET_KEY=
+NEXT_PUBLIC_CAPTCHA_SITE_KEY=
+
+# Contact
+NEXT_PUBLIC_DEFAULT_PHONE=
+NEXT_PUBLIC_DEFAULT_WHATSAPP=
+
+قانون:
+
+هیچ مقدار local در کد hardcode نشود.
+دامنه production فقط در env قرار گیرد.
+مسیر ویندوز داخل کد استفاده نشود.
+مسیر upload و media قابل تنظیم باشد.
+28. Deployment روی VPS
+
+سرور:
+
+Ubuntu 22.04
+Nginx
+PM2
+MongoDB
+Node.js
+Certbot
+
+PM2 process name:
+
+tavahen-dental
+
+پورت پیشنهادی:
+
+3010
+
+Nginx:
+
+دامنه اصلی به پورت 3010 proxy می‌شود.
+SSL با Certbot فعال می‌شود.
+تنظیمات سایت فعلی دست‌نخورده باقی می‌ماند.
+server block جدا ساخته می‌شود.
+29. روند توسعه
+
+مراحل:
+
+1. ساخت پروژه در مسیر H:\Work\Website\DrTavahen.ir
+2. باز کردن پروژه با VS Code
+3. نصب Next.js + Payload CMS + TypeScript
+4. تنظیم MongoDB local یا اتصال به MongoDB سرور
+5. تنظیم Tailwind و RTL
+6. اضافه کردن فونت local
+7. ساخت theme system
+8. ساخت layout اصلی
+9. ساخت header transparent
+10. ساخت hero full-screen
+11. ساخت intro animation
+12. ساخت globals و collections در Payload
+13. ساخت صفحه اصلی
+14. ساخت صفحات خدمات
+15. ساخت gallery
+16. ساخت سیستم نوبت‌دهی
+17. ساخت فرم اقساط
+18. ساخت فرم تماس
+19. اضافه کردن SEO کامل
+20. تست responsive
+21. تست local
+22. آماده‌سازی build
+23. انتقال به VPS
+24. تنظیم PM2 و Nginx
+25. فعال‌سازی SSL
+26. تست production
+30. نکات مهم توسعه
+ابتدا پروژه روی ویندوز و VS Code اجرا و بررسی می‌شود.
+بعد از تایید ظاهر و عملکرد، پروژه روی سرور build و اجرا می‌شود.
+همه‌چیز باید environment-based باشد.
+هیچ hardcode وابسته به local نباید وجود داشته باشد.
+تاریخ‌ها در دیتابیس میلادی ذخیره می‌شوند، اما همه‌جا به ادمین و بیمار شمسی نمایش داده می‌شوند.
+فونت‌ها و فایل‌های مهم local هستند.
+طراحی باید از ابتدا لوکس، responsive و SEO-friendly باشد.

@@ -1,0 +1,40 @@
+# Dependencies & build outputs
+node_modules/
+.next/
+out/
+dist/
+build/
+*.tsbuildinfo
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+DrTavahen.ir-Info.txt
+HANDOFF_GOLKHANEH.md
+
+# Local CMS uploads & media binaries
+apps/cms/media/
+
+# Backups, raw design exports & heavy binaries
+Backup/
+backups-code/
+WEBSITE/
+*.rar
+*.zip
+*.tar.gz
+*.psd
+*.mp4
+*.mov
+/*.docx
+/*.pdf
+
+# Logs & OS artifacts
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+*.tmp
+*.swp
+.vscode/
+.idea/

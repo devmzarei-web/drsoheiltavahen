@@ -1,0 +1,86 @@
+:root {
+  --theme-elevation-0: #f8f5ee;
+  --theme-elevation-50: #f2ede3;
+  --theme-elevation-100: #e8dfcf;
+  --theme-elevation-150: #dbcfb6;
+  --theme-elevation-200: #cfc1a7;
+  --theme-elevation-300: #b5a58b;
+  --theme-elevation-400: #8b806d;
+  --theme-elevation-500: #5e554a;
+  --theme-elevation-600: #332e28;
+  --theme-elevation-700: #1a1714;
+  --theme-elevation-800: #11100e;
+  --theme-elevation-900: #000000;
+  --theme-elevation-1000: #000000;
+
+  --theme-success-500: #5e7d62;
+  --theme-warning-500: #b5a58b;
+  --theme-error-500: #9b4d42;
+}
+
+.template-default,
+.payload-admin-bar {
+  font-family: IRANSansX, YekanBakh, sans-serif;
+}
+
+.nav {
+  border-inline-end: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+.card,
+.list-controls,
+.doc-tabs,
+.collection-list__wrap,
+.render-fields {
+  border-radius: 18px;
+}
+
+.btn {
+  border-radius: 999px;
+}
+
+.doc-header {
+  border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+.field-type {
+  transition:
+    border-color 220ms ease,
+    box-shadow 220ms ease,
+    transform 220ms ease;
+}
+
+.field-type:focus-within {
+  transform: translateY(-1px);
+  box-shadow: 0 14px 38px rgba(0, 0, 0, 0.06);
+}
+
+/* Payload CMS Dropdown & Stacking Context Fixes */
+
+// 1. Force react-select menu options to stack on top of everything else
+.react-select__menu,
+.react-select__portal,
+.react-select__menu-portal {
+  z-index: 9999 !important;
+}
+
+// 2. Prevent layout elements (rows, tabs, arrays, blocks) from clipping open dropdowns
+.collapsible,
+.array-field,
+.block-fields,
+.row,
+.tabs-field,
+.group-field {
+  overflow: visible !important;
+  z-index: auto !important;
+}
+
+// 3. Dynamically elevate whichever field is currently active/focused
+.field-type {
+  position: relative;
+  transition: z-index 0.15s ease;
+
+  &:focus-within {
+    z-index: 50 !important;
+  }
+}
