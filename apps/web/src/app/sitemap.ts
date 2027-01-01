@@ -1,6 +1,6 @@
 import type { MetadataRoute } from 'next'
 import { getCollection } from '@/lib/cms'
-import type { CollectionResponse, Service } from '@/types/cms'
+import type { Article, CollectionResponse, Service } from '@/types/cms'
 
 export const revalidate = 3600
 
@@ -45,6 +45,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.8,
     },
     {
+      url: absoluteUrl('/articles'),
+      lastModified: now,
+      changeFrequency: 'weekly',
+      priority: 0.85,
+    },
+    {
       url: absoluteUrl('/contact'),
       lastModified: now,
       changeFrequency: 'monthly',
@@ -59,10 +65,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ]
 
   try {
-    const services = await getCollection<CollectionResponse<Service>>(
-      'services',
-      'where[status][equals]=published&sort=order&limit=100',
-    )
+    const [services, articles] = await Promise.all([
+      getCollection<CollectionResponse<Service>>(
+        'services',
+        'where[status][equals]=published&sort=order&limit=100',
+      ),
+      getCollection<CollectionResponse<Article>>(
+        'articles',
+        'sort=-updatedAt&limit=100',
+      ).catch(() => ({ docs: [] })),
+    ])
 
     const serviceRoutes: MetadataRoute.Sitemap = services.docs
       .filter((service) => service.slug && !service.slug.startsWith('inline-'))
@@ -79,7 +91,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
               : 0.8,
       }))
 
-    return [...staticRoutes, ...serviceRoutes]
+    const articleRoutes: MetadataRoute.Sitemap = articles.docs
+      .filter((article) => article.slug)
+      .map((article) => ({
+        url: absoluteUrl(`/articles/${article.slug}`),
+        lastModified: article.updatedAt ? new Date(article.updatedAt) : now,
+        changeFrequency: 'monthly',
+        priority: 0.75,
+      }))
+
+    return [...staticRoutes, ...serviceRoutes, ...articleRoutes]
   } catch {
     return staticRoutes
   }

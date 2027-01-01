@@ -4,9 +4,10 @@
 
 import Link from "next/link";
 import { motion, useMotionValue, useSpring, useTransform } from "framer-motion";
-import { ArrowLeft, ChevronLeft, ChevronRight } from "lucide-react";
+import { ArrowLeft, ChevronLeft, ChevronRight, Maximize2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { BeforeAfterSlider } from "@/components/site/BeforeAfterSlider";
+import { GalleryCaseModal } from "@/components/site/GalleryCaseModal";
 import { getMediaUrl } from "@/lib/cms";
 import { getHomeSectionStyle } from "@/lib/home-section-style";
 import type { GalleryCase, HomeTextSection } from "@/types/cms";
@@ -22,6 +23,8 @@ type GalleryCardProps = {
   textColor: string;
   mutedColor: string;
   cardBg: string;
+  onSelect: (item: GalleryCase) => void;
+  wasDraggingRef: React.MutableRefObject<boolean>;
 };
 
 // Reusable 3D structural engine to match the precise card behaviors across your sections
@@ -98,7 +101,14 @@ function TiltCard({
   );
 }
 
-function CaseCard({ item, textColor, mutedColor, cardBg }: GalleryCardProps) {
+function CaseCard({
+  item,
+  textColor,
+  mutedColor,
+  cardBg,
+  onSelect,
+  wasDraggingRef,
+}: GalleryCardProps) {
   const mainImageUrl = getMediaUrl(item.mainImage);
   const beforeImageUrl = getMediaUrl(item.beforeImage);
   const afterImageUrl = getMediaUrl(item.afterImage);
@@ -106,47 +116,68 @@ function CaseCard({ item, textColor, mutedColor, cardBg }: GalleryCardProps) {
     item.patientConsent && beforeImageUrl && afterImageUrl,
   );
 
+  const handleOpen = (e: React.MouseEvent) => {
+    const target = e.target as HTMLElement;
+    if (target.closest('[data-before-after-slider="true"]')) return;
+    if (wasDraggingRef.current) return;
+    onSelect(item);
+  };
+
   return (
     <TiltCard cardBg={cardBg}>
-      {/* Significantly compressed image pane bounding box */}
-      <div className="relative h-[150px] sm:h-[160px] md:h-[180px] w-full overflow-hidden bg-black/5 transform-gpu">
-        {canShowComparison ? (
-          <div data-before-after-slider="true" className="h-full w-full">
-            <BeforeAfterSlider
-              beforeSrc={beforeImageUrl}
-              afterSrc={afterImageUrl}
-              beforeAlt={item.beforeImage?.alt || "تصویر قبل درمان"}
-              afterAlt={item.afterImage?.alt || "تصویر بعد درمان"}
-              className="h-full w-full rounded-none"
+      <div onClick={handleOpen} className="flex h-full cursor-pointer flex-col">
+        {/* Significantly compressed image pane bounding box */}
+        <div className="relative h-[150px] sm:h-[160px] md:h-[180px] w-full overflow-hidden bg-black/5 transform-gpu">
+          {canShowComparison ? (
+            <div data-before-after-slider="true" className="h-full w-full">
+              <BeforeAfterSlider
+                beforeSrc={beforeImageUrl}
+                afterSrc={afterImageUrl}
+                beforeAlt={item.beforeImage?.alt || "تصویر قبل درمان"}
+                afterAlt={item.afterImage?.alt || "تصویر بعد درمان"}
+                className="h-full w-full rounded-none"
+              />
+            </div>
+          ) : mainImageUrl ? (
+            <img
+              src={mainImageUrl}
+              alt={item.mainImage?.alt || item.title || "نمونه‌کار دندانپزشکی"}
+              draggable={false}
+              className="h-full w-full select-none object-cover transition duration-500 group-hover:scale-102"
             />
-          </div>
-        ) : mainImageUrl ? (
-          <img
-            src={mainImageUrl}
-            alt={item.mainImage?.alt || item.title || "نمونه‌کار دندانپزشکی"}
-            draggable={false}
-            className="h-full w-full select-none object-cover transition duration-500 group-hover:scale-102"
-          />
-        ) : (
-          <div className="h-full bg-black/5" />
-        )}
-      </div>
+          ) : (
+            <div className="h-full bg-black/5" />
+          )}
 
-      <div className="p-3 md:p-4 flex-1 flex flex-col justify-center">
-        <h3
-          className="font-display text-base font-black leading-tight tracking-tight"
-          style={{ color: textColor }}
-        >
-          {item.title}
-        </h3>
-        {item.description ? (
-          <p
-            className="mt-1 line-clamp-2 text-[11px] md:text-xs leading-5"
-            style={{ color: mutedColor }}
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              onSelect(item);
+            }}
+            aria-label="بزرگ‌نمایی نمونه‌کار"
+            className="absolute bottom-2.5 left-2.5 z-30 grid h-8 w-8 place-items-center rounded-full border border-white/40 bg-black/50 text-white backdrop-blur-md transition hover:scale-105 hover:bg-black/75"
           >
-            {item.description}
-          </p>
-        ) : null}
+            <Maximize2 size={13} />
+          </button>
+        </div>
+
+        <div className="p-3 md:p-4 flex-1 flex flex-col justify-center">
+          <h3
+            className="font-display text-base font-black leading-tight tracking-tight"
+            style={{ color: textColor }}
+          >
+            {item.title}
+          </h3>
+          {item.description ? (
+            <p
+              className="mt-1 line-clamp-2 text-[11px] md:text-xs leading-5"
+              style={{ color: mutedColor }}
+            >
+              {item.description}
+            </p>
+          ) : null}
+        </div>
       </div>
     </TiltCard>
   );
@@ -157,12 +188,14 @@ export function GalleryPreview({ cases = [], section }: GalleryPreviewProps) {
   const tickerRef = useRef<number | null>(null);
   const tickerDirection = useRef(1);
 
+  const [activeCase, setActiveCase] = useState<GalleryCase | null>(null);
   const [isDragging, setIsDragging] = useState(false);
   const [isInteracting, setIsInteracting] = useState(false);
   const [canScrollBackward, setCanScrollBackward] = useState(false);
   const [canScrollForward, setCanScrollForward] = useState(false);
 
   const dragState = useRef({ startX: 0, scrollLeft: 0, moved: false });
+  const wasDraggingRef = useRef(false);
 
   const textColor = section?.textColor || "var(--color-text)";
   const mutedColor = section?.mutedTextColor || "var(--color-muted)";
@@ -170,8 +203,6 @@ export function GalleryPreview({ cases = [], section }: GalleryPreviewProps) {
   const cardBg = section?.cardBackgroundColor || "var(--color-surface)";
   const buttonBg = section?.buttonBackgroundColor || "#ffffff";
   const buttonText = section?.buttonTextColor || "var(--color-text)";
-  const sectionBackground =
-    section?.backgroundColor || "var(--color-background)";
 
   const updateScrollState = () => {
     const element = scrollerRef.current;
@@ -207,7 +238,7 @@ export function GalleryPreview({ cases = [], section }: GalleryPreviewProps) {
       lastTime = time;
       const maxScroll = element.scrollWidth - element.clientWidth;
 
-      if (!isDragging && !isInteracting && maxScroll > 20) {
+      if (!isDragging && !isInteracting && !activeCase && maxScroll > 20) {
         const speed = window.innerWidth < 768 ? 0.018 : 0.014;
         element.scrollLeft += tickerDirection.current * speed * delta;
 
@@ -221,7 +252,7 @@ export function GalleryPreview({ cases = [], section }: GalleryPreviewProps) {
     return () => {
       if (tickerRef.current) window.cancelAnimationFrame(tickerRef.current);
     };
-  }, [isDragging, isInteracting, cases.length]);
+  }, [isDragging, isInteracting, activeCase, cases.length]);
 
   const scrollGallery = (direction: "backward" | "forward") => {
     const element = scrollerRef.current;
@@ -254,14 +285,21 @@ export function GalleryPreview({ cases = [], section }: GalleryPreviewProps) {
       scrollLeft: scrollerRef.current.scrollLeft,
       moved: false,
     };
-    scrollerRef.current.setPointerCapture(event.pointerId);
   };
 
   const onPointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
     if (!isDragging || !scrollerRef.current) return;
     const distance = event.clientX - dragState.current.startX;
-    if (Math.abs(distance) > 10) dragState.current.moved = true;
-    if (dragState.current.moved) {
+    if (Math.abs(distance) > 8) {
+      if (!dragState.current.moved) {
+        dragState.current.moved = true;
+        wasDraggingRef.current = true;
+        try {
+          scrollerRef.current.setPointerCapture(event.pointerId);
+        } catch {
+          /* no-op */
+        }
+      }
       scrollerRef.current.scrollLeft = dragState.current.scrollLeft - distance;
     }
   };
@@ -277,6 +315,7 @@ export function GalleryPreview({ cases = [], section }: GalleryPreviewProps) {
 
     window.setTimeout(() => {
       dragState.current.moved = false;
+      wasDraggingRef.current = false;
       updateScrollState();
       setIsInteracting(false);
     }, 200);
@@ -373,6 +412,8 @@ export function GalleryPreview({ cases = [], section }: GalleryPreviewProps) {
                       textColor={textColor}
                       mutedColor={mutedColor}
                       cardBg={cardBg}
+                      onSelect={setActiveCase}
+                      wasDraggingRef={wasDraggingRef}
                     />
                   </Reveal>
                 ))
@@ -387,6 +428,11 @@ export function GalleryPreview({ cases = [], section }: GalleryPreviewProps) {
           </div>
         </div>
       </div>
+
+      <GalleryCaseModal
+        item={activeCase}
+        onClose={() => setActiveCase(null)}
+      />
     </section>
   );
 }

@@ -166,6 +166,7 @@ export async function Footer({ siteSettings, footerSettings }: FooterProps) {
           { label: "خدمات و درمان‌ها", url: "/services" },
           { label: "درمان‌های زیبایی", url: "/aesthetic-treatments" },
           { label: "لبخندهای شما", url: "/gallery" },
+          { label: "مقالات آموزشی", url: "/articles" },
           { label: "سوالات پرتکرار", url: "/faqs" },
           { label: "تماس با کلینیک", url: "/contact" },
         ];
