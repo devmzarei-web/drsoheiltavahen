@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, CalendarDays } from "lucide-react";
+import { ArrowLeft, Phone } from "lucide-react";
 import { ArticleBlocksRenderer } from "@/components/site/ArticleBlocksRenderer";
 import { BackToTop } from "@/components/site/BackToTop";
 import { Footer } from "@/components/site/Footer";
@@ -182,19 +182,19 @@ export default async function DynamicArticleSinglePage({
                 >
                   <div>
                     <p className="font-display text-xl font-black mb-1">
-                      نیاز به مشاوره یا رزرو نوبت برای این درمان دارید؟
+                      نیاز به مشاوره درباره این درمان دارید؟
                     </p>
                     <p className="text-sm opacity-80">
-                      زمان مناسب مراجعه خود را به صورت آنلاین انتخاب کنید تا تیم کلینیک با شما هماهنگ کند.
+                      برای دریافت راهنمایی و هماهنگی مراجعه با مطب دکتر سهیل تواهن در ارتباط باشید.
                     </p>
                   </div>
                   <Link
-                    href="/appointment"
+                    href="/contact"
                     className="luxury-button inline-flex shrink-0 items-center justify-center gap-2 rounded-full px-7 py-3.5 text-sm font-black"
                     style={{ backgroundColor: ctaText, color: ctaBg }}
                   >
-                    <CalendarDays size={17} />
-                    رزرو نوبت مشاوره
+                    <Phone size={17} />
+                    تماس با کلینیک
                     <ArrowLeft size={16} />
                   </Link>
                 </div>

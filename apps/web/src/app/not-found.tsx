@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { ArrowLeft, CalendarDays, Home, Phone, SearchX } from 'lucide-react'
+import { ArrowLeft, Home, Phone, SearchX } from 'lucide-react'
 import { Footer } from '@/components/site/Footer'
 import { Header } from '@/components/site/Header'
 import { getCollection, getGlobal } from '@/lib/cms'
@@ -80,19 +80,11 @@ export default async function NotFound() {
                 </Link>
 
                 <Link
-                  href="/appointment"
-                  className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-6 py-4 text-sm font-black text-white backdrop-blur transition hover:-translate-y-1"
-                >
-                  <CalendarDays size={18} />
-                  رزرو نوبت
-                </Link>
-
-                <Link
                   href="/contact"
                   className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-6 py-4 text-sm font-black text-white backdrop-blur transition hover:-translate-y-1"
                 >
                   <Phone size={18} />
-                  تماس
+                  تماس با کلینیک
                 </Link>
               </div>
             </div>

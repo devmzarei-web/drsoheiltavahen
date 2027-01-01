@@ -62,6 +62,11 @@ const nextConfig: NextConfig = {
         destination: "/services",
         permanent: true,
       },
+      {
+        source: "/appointment",
+        destination: "/contact",
+        permanent: false,
+      },
     ];
   },
   // Handles server-side reverse proxying. Changes .txt to .mp4 to hide media from IDM

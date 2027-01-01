@@ -18,9 +18,10 @@ type TestimonialsPreviewProps = {
 type ReelCardProps = {
   item: PatientTestimonial;
   onOpenStory: (item: PatientTestimonial) => void;
+  wasDraggingRef: React.MutableRefObject<boolean>;
 };
 
-function ReelVideoCard({ item, onOpenStory }: ReelCardProps) {
+function ReelVideoCard({ item, onOpenStory, wasDraggingRef }: ReelCardProps) {
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const cardRef = useRef<HTMLDivElement | null>(null);
 
@@ -80,22 +81,9 @@ function ReelVideoCard({ item, onOpenStory }: ReelCardProps) {
     pauseVideo();
   };
 
-  const handleCardTouch = (e: React.PointerEvent) => {
-    if (!window.matchMedia("(pointer: coarse)").matches) return;
-
-    const target = e.target as HTMLElement;
-    if (target.closest("button")) return;
-
-    e.preventDefault();
-    if (isPlaying) {
-      pauseVideo();
-    } else {
-      playVideo();
-    }
-  };
-
-  const handleOpenModal = (e: React.MouseEvent<HTMLButtonElement>) => {
-    e.stopPropagation();
+  const handleOpenModal = (e?: React.MouseEvent) => {
+    e?.stopPropagation();
+    if (wasDraggingRef.current) return;
     pauseVideo();
     onOpenStory(item);
   };
@@ -126,7 +114,15 @@ function ReelVideoCard({ item, onOpenStory }: ReelCardProps) {
         }}
         onMouseEnter={handleMouseEnter}
         onMouseLeave={handleMouseLeave}
-        onPointerDown={handleCardTouch}
+        onClick={handleOpenModal}
+        role="button"
+        tabIndex={0}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            handleOpenModal();
+          }
+        }}
         className="group relative w-full aspect-[9/16] overflow-hidden rounded-[1.5rem] border border-white/10 shadow-lg preserve-3d transition-shadow duration-300 [will-change:transform] hover:shadow-2xl cursor-pointer bg-neutral-950/50 backdrop-blur-md"
         style={{ rotateX, rotateY, transformStyle: "preserve-3d" }}
       >
@@ -235,6 +231,7 @@ export function TestimonialsPreview({
   const [canScrollForward, setCanScrollForward] = useState(false);
 
   const dragState = useRef({ startX: 0, scrollLeft: 0, moved: false });
+  const wasDraggingRef = useRef(false);
 
   const textColor = section?.textColor || "#000000";
   const accentColor = section?.accentColor || "#B5A58B";
@@ -323,7 +320,10 @@ export function TestimonialsPreview({
   const onPointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
     if (!isDragging || !scrollerRef.current) return;
     const distance = event.clientX - dragState.current.startX;
-    if (Math.abs(distance) > 10) dragState.current.moved = true;
+    if (Math.abs(distance) > 10) {
+      dragState.current.moved = true;
+      wasDraggingRef.current = true;
+    }
     if (dragState.current.moved) {
       scrollerRef.current.scrollLeft = dragState.current.scrollLeft - distance;
     }
@@ -340,6 +340,7 @@ export function TestimonialsPreview({
 
     window.setTimeout(() => {
       dragState.current.moved = false;
+      wasDraggingRef.current = false;
       updateScrollState();
       setIsInteracting(false);
     }, 200);
@@ -427,6 +428,7 @@ export function TestimonialsPreview({
                     <ReelVideoCard
                       item={item}
                       onOpenStory={setActiveTestimonial}
+                      wasDraggingRef={wasDraggingRef}
                     />
                   </Reveal>
                 ))

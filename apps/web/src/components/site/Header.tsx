@@ -3,7 +3,7 @@
 /* eslint-disable @next/next/no-img-element */
 
 import Link from "next/link";
-import { CalendarDays, ChevronDown, Phone } from "lucide-react";
+import { ChevronDown, Phone } from "lucide-react";
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence, useScroll, useSpring, useMotionValue } from "framer-motion";
 import { getMediaUrl } from "@/lib/cms";
@@ -348,14 +348,20 @@ export function Header({
   );
   const phone = siteSettings?.contact?.phone?.trim() || "06153220202";
   const navigation = headerSettings?.navigation || [];
-  const appointmentUrl = cleanText(
+  const rawAppointmentUrl = cleanText(
     headerSettings?.appointmentButtonUrl,
     "/contact",
   );
-  const appointmentLabel = cleanText(
+  const appointmentUrl =
+    rawAppointmentUrl === "/appointment" ? "/contact" : rawAppointmentUrl;
+  const rawAppointmentLabel = cleanText(
     headerSettings?.appointmentButtonLabel,
-    "ارتباط با ما",
+    "تماس با کلینیک",
   );
+  const appointmentLabel =
+    rawAppointmentUrl === "/appointment" || rawAppointmentLabel === "رزرو نوبت"
+      ? "تماس با کلینیک"
+      : rawAppointmentLabel;
   const logoUrl = getMediaUrl(siteSettings?.brand?.logo);
   const logoAlt = siteSettings?.brand?.logo?.alt || clinicName;
   const showBrandText = headerSettings?.showBrandText !== false;
@@ -444,7 +450,7 @@ export function Header({
                   href={appointmentUrl}
                   className="hidden h-11 items-center gap-2 rounded-full border border-white/30 bg-white px-5 font-display text-xs font-bold !text-[#1c1816] shadow-xl md:inline-flex shimmer-sweep-btn"
                 >
-                  <CalendarDays size={13} />
+                  <Phone size={13} />
                   <span>{appointmentLabel}</span>
                 </SmartLink>
               </MagneticWrapper>
@@ -543,7 +549,7 @@ export function Header({
                 onClick={() => setMobileOpen(false)}
                 className="mt-auto inline-flex items-center justify-center gap-2 rounded-full bg-white px-5 py-4 text-sm font-bold text-neutral-900 shadow-md cursor-pointer relative z-50 hover:bg-neutral-100 transition"
               >
-                <CalendarDays size={16} />
+                <Phone size={16} />
                 {appointmentLabel}
               </SmartLink>
             </motion.div>

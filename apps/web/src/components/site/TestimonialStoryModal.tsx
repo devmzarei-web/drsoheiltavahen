@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { ArrowLeft, CalendarDays, Sparkles, X } from "lucide-react";
+import { ArrowLeft, Phone, Sparkles, X } from "lucide-react";
 import { getMediaUrl } from "@/lib/cms";
 import type { Article, PatientTestimonial } from "@/types/cms";
 import { ArticleBlocksRenderer } from "./ArticleBlocksRenderer";
@@ -267,11 +267,11 @@ export function TestimonialStoryModal({
                 className="text-xs sm:text-sm font-bold"
                 style={{ color: mutedTextColor }}
               >
-                برای دریافت مشاوره تخصصی یا رزرو نوبت، همین حالا اقدام کنید.
+                برای دریافت مشاوره تخصصی و ارتباط با مطب، با ما در تماس باشید.
               </p>
               <div className="flex items-center gap-3">
                 <Link
-                  href="/appointment"
+                  href="/contact"
                   onClick={onClose}
                   className="luxury-button inline-flex items-center gap-2 rounded-full px-6 py-3 text-xs sm:text-sm font-black shadow-md"
                   style={{
@@ -279,8 +279,8 @@ export function TestimonialStoryModal({
                     color: bgColor,
                   }}
                 >
-                  <CalendarDays size={16} />
-                  رزرو نوبت مشاوره
+                  <Phone size={16} />
+                  تماس با کلینیک
                   <ArrowLeft size={15} />
                 </Link>
               </div>

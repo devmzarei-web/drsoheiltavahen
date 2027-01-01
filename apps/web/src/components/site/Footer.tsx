@@ -157,14 +157,17 @@ export async function Footer({ siteSettings, footerSettings }: FooterProps) {
 
   const quickLinks =
     footerSettings?.quickLinks && footerSettings.quickLinks.length > 0
-      ? footerSettings.quickLinks
+      ? footerSettings.quickLinks.map((item) =>
+          item.url === "/appointment"
+            ? { ...item, label: "تماس با کلینیک", url: "/contact" }
+            : item,
+        )
       : [
-          { label: "درمان‌های تخصصی", url: "/specialty-treatments" },
-          { label: "زیبایی", url: "/aesthetic-treatments" },
-          { label: "درمان‌های عمومی", url: "/general-treatments" },
+          { label: "خدمات و درمان‌ها", url: "/services" },
+          { label: "درمان‌های زیبایی", url: "/aesthetic-treatments" },
           { label: "لبخندهای شما", url: "/gallery" },
-          { label: "رزرو نوبت", url: "/appointment" },
-          { label: "تماس", url: "/contact" },
+          { label: "سوالات پرتکرار", url: "/faqs" },
+          { label: "تماس با کلینیک", url: "/contact" },
         ];
 
   return (

@@ -6,6 +6,7 @@ import "./globals.css";
 import { DoctorJsonLd } from "@/components/seo/DoctorJsonLd";
 import { WebsiteJsonLd } from "@/components/seo/WebsiteJsonLd";
 import { CustomCursor } from "@/components/site/CustomCursor";
+import { PersianDigitsNormalizer } from "@/components/site/PersianDigitsNormalizer";
 import { Preloader } from "@/components/site/Preloader";
 
 export const metadata = buildMetadata({
@@ -30,6 +31,7 @@ export default async function RootLayout({
       <body style={getThemeStyle(themeSettings)}>
         {/* Cinematic Pre-loader executes immediately */}
         <Preloader />
+        <PersianDigitsNormalizer />
         <WebsiteJsonLd />
         <DoctorJsonLd siteSettings={siteSettings || undefined} />
         {children}
