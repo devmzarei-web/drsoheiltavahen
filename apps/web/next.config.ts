@@ -49,6 +49,21 @@ const nextConfig: NextConfig = {
   images: {
     remotePatterns,
   },
+  // Permanent HTTP 308 redirects for legacy treatment category routes
+  async redirects() {
+    return [
+      {
+        source: "/specialty-treatments",
+        destination: "/services",
+        permanent: true,
+      },
+      {
+        source: "/general-treatments",
+        destination: "/services",
+        permanent: true,
+      },
+    ];
+  },
   // Handles server-side reverse proxying. Changes .txt to .mp4 to hide media from IDM
   async rewrites() {
     return [

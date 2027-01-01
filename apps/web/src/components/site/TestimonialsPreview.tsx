@@ -105,8 +105,8 @@ function ReelVideoCard({ item, onOpenStory }: ReelCardProps) {
     item.linkedArticle && typeof item.linkedArticle === "object",
   );
   const buttonText = hasLinkedStory
-    ? "مشاهده کامل داستان درمان"
-    : "مشاهده ویدیو و جزئیات";
+    ? "مشاهده داستان درمان"
+    : "مشاهده تجربه بیمار";
 
   return (
     <div className="perspective-[1000px] w-full h-full transform-gpu">
@@ -207,10 +207,10 @@ function ReelVideoCard({ item, onOpenStory }: ReelCardProps) {
               type="button"
               onPointerDown={(e) => e.stopPropagation()}
               onClick={handleOpenModal}
-              className="inline-flex items-center justify-center gap-2 w-full rounded-full bg-white px-4 py-2.5 text-xs font-bold text-neutral-900 shadow-md transition duration-300 hover:bg-neutral-100 hover:scale-[1.02] active:scale-[0.98]"
+              className="inline-flex h-10 items-center justify-center gap-1.5 whitespace-nowrap w-full rounded-full bg-white px-4 text-xs font-bold text-neutral-900 shadow-md transition duration-300 hover:bg-neutral-100 hover:scale-[1.02] active:scale-[0.98]"
             >
-              {buttonText}
-              <ArrowLeft size={14} />
+              <span>{buttonText}</span>
+              <ArrowLeft size={14} className="shrink-0" />
             </button>
           </div>
         </div>
