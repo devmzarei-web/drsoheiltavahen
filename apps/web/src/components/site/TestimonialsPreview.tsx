@@ -314,17 +314,21 @@ export function TestimonialsPreview({
       scrollLeft: scrollerRef.current.scrollLeft,
       moved: false,
     };
-    scrollerRef.current.setPointerCapture(event.pointerId);
   };
 
   const onPointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
     if (!isDragging || !scrollerRef.current) return;
     const distance = event.clientX - dragState.current.startX;
-    if (Math.abs(distance) > 10) {
-      dragState.current.moved = true;
-      wasDraggingRef.current = true;
-    }
-    if (dragState.current.moved) {
+    if (Math.abs(distance) > 8) {
+      if (!dragState.current.moved) {
+        dragState.current.moved = true;
+        wasDraggingRef.current = true;
+        try {
+          scrollerRef.current.setPointerCapture(event.pointerId);
+        } catch {
+          /* no-op */
+        }
+      }
       scrollerRef.current.scrollLeft = dragState.current.scrollLeft - distance;
     }
   };
