@@ -24,7 +24,7 @@ export function PageHero({
   const mobileImageUrl = getMediaUrl(imageMobile);
 
   return (
-    <section className="relative overflow-hidden bg-[var(--color-black)] pt-32 text-[var(--color-cream)] md:pt-36">
+    <section className="relative overflow-hidden bg-[var(--color-black)] pt-28 text-[var(--color-cream)] md:pt-32">
       {desktopImageUrl ? (
         <img
           src={desktopImageUrl}
@@ -44,7 +44,7 @@ export function PageHero({
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_18%_18%,rgba(181,165,139,0.28),transparent_34%),linear-gradient(90deg,rgba(0,0,0,0.94),rgba(0,0,0,0.68),rgba(0,0,0,0.26))]" />
       <div className="absolute inset-x-6 top-28 h-px bg-gradient-to-l from-transparent via-white/20 to-transparent md:inset-x-14" />
 
-      <div className="container-soft relative z-10 flex min-h-[56vh] items-end pb-14 md:min-h-[64vh] md:pb-16">
+      <div className="container-soft relative z-10 flex min-h-[40vh] items-end pb-10 md:min-h-[46vh] md:pb-12">
         <div className="max-w-5xl">
           {eyebrow ? (
             <p className="mb-4 inline-flex rounded-full border border-white/15 bg-white/8 px-4 py-2 text-xs font-black tracking-[0.16em] text-[var(--color-sand)] backdrop-blur">

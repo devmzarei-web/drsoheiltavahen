@@ -200,12 +200,12 @@ export default async function ContactPage() {
             </p>
           </div>
 
-          <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+          <div className="grid items-stretch gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {cards.map((card) => {
               const Icon = card.icon
               const content = (
                 <div
-                  className="luxury-card min-h-[190px] p-7"
+                  className="luxury-card flex h-full items-start gap-4 p-6 transition hover:-translate-y-1"
                   style={{
                     backgroundColor: infoBackgroundColor,
                     color: textColor,
@@ -213,20 +213,24 @@ export default async function ContactPage() {
                   }}
                 >
                   <div
-                    className="mb-6 grid h-14 w-14 place-items-center rounded-2xl"
+                    className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl"
                     style={{
                       backgroundColor: `${accentColor}33`,
                       color: textColor,
                     }}
                   >
-                    <Icon size={24} />
+                    <Icon size={22} />
                   </div>
 
-                  <p className="font-display text-xl font-black">{card.title}</p>
-
-                  <p className="mt-4 whitespace-pre-line leading-8" style={{ color: mutedTextColor }}>
-                    {card.value}
-                  </p>
+                  <div className="min-w-0 flex-1">
+                    <p className="font-display text-lg font-black">{card.title}</p>
+                    <p
+                      className="mt-1.5 whitespace-pre-line text-sm font-bold leading-7"
+                      style={{ color: mutedTextColor }}
+                    >
+                      {card.value}
+                    </p>
+                  </div>
                 </div>
               )
 
@@ -237,13 +241,18 @@ export default async function ContactPage() {
                     href={card.href}
                     target={card.href.startsWith('http') ? '_blank' : undefined}
                     rel={card.href.startsWith('http') ? 'noreferrer' : undefined}
+                    className="block h-full"
                   >
                     {content}
                   </a>
                 )
               }
 
-              return <div key={card.title}>{content}</div>
+              return (
+                <div key={card.title} className="h-full">
+                  {content}
+                </div>
+              )
             })}
           </div>
 
